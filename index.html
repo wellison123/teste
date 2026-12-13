@@ -107,12 +107,15 @@
   .row .note{font-size:12px;color:var(--muted);line-height:1.5}
   /* switch */
   .switch{position:relative;width:50px;height:30px;flex:none;cursor:pointer}
-  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-  .switch .track{position:absolute;inset:0;background:var(--surface2);border:1px solid var(--line);border-radius:999px;transition:.15s;pointer-events:none}
-  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.15s}
-  .switch input:checked + .track{background:var(--accent);border-color:var(--accent)}
-  .switch input:checked + .track::after{left:23px}
-  .switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+  /* the checkbox itself is styled as the switch (appearance:none) instead
+     of being invisible over a drawn track, so it stays a real, tappable,
+     visible control on touch screens too */
+  .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;background:var(--surface2);border:1px solid var(--line);border-radius:999px;transition:.15s}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.15s}
+  .switch input:checked{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked::after{left:23px}
+  .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .switch .track{display:none}
   /* bubble sizes */
   .sizes{display:flex;gap:8px;align-items:flex-end}
   .size-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:56px}
@@ -230,7 +233,7 @@
   .stage-hidden-note p strong{color:#fff}
   /* floating mini control bar shown while the recorder is hidden */
   .mini-bar{
-    position:fixed;left:50%;transform:translateX(-50%);z-index:60;
+    position:fixed;left:50%;transform:translateX(-50%);z-index:9990;
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
     background:rgba(10,10,16,.92);backdrop-filter:blur(10px);color:#fff;
@@ -245,12 +248,12 @@
   /* floating bubble-only preview: while the screen preview is hidden, the
      presenter still sees (and can drag) ONLY the camera bubble — never the
      captured screen — so the infinite-screens loop does not come back */
-  .bubble-float{position:fixed;z-index:70;width:152px;height:152px;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 30px rgba(0,0,0,.42))}
+  .bubble-float{position:fixed;z-index:9999;width:152px;height:152px;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 30px rgba(0,0,0,.42))}
   .bubble-float:active{cursor:grabbing}
   .bubble-float canvas{width:100%;height:100%;display:block}
   .bubble-float-tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:rgba(10,10,16,.88);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;pointer-events:none}
   .bubble-float-hint{
-    position:fixed;left:50%;transform:translateX(-50%);z-index:65;
+    position:fixed;left:50%;transform:translateX(-50%);z-index:9998;
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
     background:rgba(10,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.18);
     border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;text-align:center;
@@ -263,56 +266,70 @@
   .tip strong{display:block;font-size:14px;margin-bottom:4px}
   .tip p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
   footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
-  /* password gate (simple entry screen; remembered on this device) */
-  .lock-screen{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px}
-  html.is-locked .lock-screen{display:flex}
-  html.is-locked .wrap,html.is-locked .mini-bar,html.is-locked .bubble-float,html.is-locked .bubble-float-hint{display:none !important}
-  .lock-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px 24px 26px;max-width:400px;width:100%;text-align:center}
-  .lock-icon{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--surface));display:grid;place-items:center;color:var(--accent)}
-  .lock-card h2{margin:0 0 6px;font-size:23px;letter-spacing:-.02em}
-  .lock-card p{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.55}
-  .lock-form{display:flex;flex-direction:column;gap:10px}
-  .lock-input{font:inherit;font-size:17px;font-weight:600;color:var(--text);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;min-height:52px;width:100%;text-align:center}
-  .lock-input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .lock-btn{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:13px 18px;min-height:52px;cursor:pointer;background:var(--accent);color:#fff}
-  .lock-btn:hover{background:var(--accent2)}
-  .lock-btn:active{transform:scale(.99)}
-  .lock-error{margin:4px 0 0;color:var(--red);font-size:14px;font-weight:700;line-height:1.45}
-  .lock-note{margin:14px 0 0 !important;font-size:12.5px !important}
-</style>
-<script>
-(function(){
-  try{
-    var hash = String(window.location.hash || "").toUpperCase();
-    var isPhonePair = /CELULAR=[A-Z0-9]{6}/.test(hash);
-    var remembered = false;
-    try{ remembered = window.localStorage.getItem("gravador-unlocked-v1") === "1"; }catch(e){}
-    var unlocked = isPhonePair || remembered;
-    window.__gravadorUnlocked = unlocked;
-    if (!unlocked) document.documentElement.classList.add("is-locked");
-  }catch(e){
-    window.__gravadorUnlocked = false;
-    document.documentElement.classList.add("is-locked");
+  /* version badge: always visible in the corner — on the password screen
+     too — so the owner can tell at a glance which build is open */
+  .version-badge{
+    position:fixed;left:10px;z-index:10000;pointer-events:none;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
+    background:rgba(10,10,16,.88);color:#fff;border:1px solid rgba(255,255,255,.28);
+    font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.08em;
+    border-radius:999px;padding:6px 12px;box-shadow:0 6px 18px rgba(0,0,0,.28);
   }
-})();
-</script>
+  /* password gate: covers the whole page until the owner's password is
+     typed. The version badge (z-index 10000) stays visible above it.
+     Phones arriving through the QR pairing link skip the gate entirely. */
+  body.locked{overflow:hidden}
+  .gate{
+    position:fixed;inset:0;z-index:9000;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .gate-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:28px 24px;max-width:380px;width:100%;text-align:center;
+  }
+  .gate-card .lock-ico{
+    width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:var(--accent);
+    display:grid;place-items:center;box-shadow:0 12px 30px rgba(98,93,245,.45);
+  }
+  .gate-card h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em;font-weight:800}
+  .gate-card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+  .gate-card form{display:flex;flex-direction:column;gap:10px}
+  .gate-input{
+    font:inherit;font-size:17px;font-weight:600;text-align:center;color:var(--text);
+    background:var(--surface);border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 14px;min-height:52px;width:100%;
+  }
+  .gate-input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .gate-btn{
+    font:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;cursor:pointer;
+    background:var(--accent);color:#fff;padding:13px 18px;min-height:52px;
+  }
+  .gate-btn:hover{background:var(--accent2)}
+  .gate-btn:active{transform:scale(.98)}
+  .gate-err{color:var(--red);font-size:13.5px;font-weight:700;min-height:20px;margin:2px 0 0}
+</style>
 </head>
 <body>
-<div class="lock-screen" id="lockScreen">
-  <div class="lock-card">
-    <div class="lock-icon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+<div class="version-badge" role="note" aria-label="Versão 14 do Gravador de Tela">v14</div>
+
+<!-- password gate: the recorder is the owner's private page; it only opens
+     with his password. Phones arriving via the QR pairing link (#celular=…)
+     skip this screen — pairing never asks for the password. -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="lock-ico" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.6" fill="#fff" stroke="none"/></svg>
     </div>
-    <h2>Gravador privado</h2>
-    <p>Este gravador é só seu. Digite sua senha para entrar.</p>
-    <form class="lock-form" id="lockForm" autocomplete="off">
-      <input class="lock-input" id="lockInput" type="password" placeholder="Sua senha" aria-label="Sua senha" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button class="lock-btn" type="submit">Entrar</button>
-      <p class="lock-error hidden" id="lockError" role="alert">Senha errada. Tente de novo.</p>
+    <h2 id="gateTitle">Gravador privado</h2>
+    <p>Este gravador é só do dono. Digite a senha para entrar.</p>
+    <form id="gateForm" autocomplete="off">
+      <input class="gate-input" id="gateInput" type="password" placeholder="Senha" aria-label="Senha de entrada" autocomplete="current-password">
+      <button class="gate-btn" type="submit">Entrar</button>
+      <p class="gate-err" id="gateErr" role="alert"></p>
     </form>
-    <p class="lock-note">Depois que você acerta uma vez, este aparelho lembra e não pede de novo.</p>
   </div>
 </div>
+
 <div class="wrap">
 
   <div class="top">
@@ -677,6 +694,53 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" crossorigin="anonymous"></script>
 <script>
+/* Password gate (simple page lock the owner asked for): the recorder only
+   opens after his password. Arrival through the phone-pairing QR link
+   (#celular=CODE) skips the gate — the pairing flow never asks for it. */
+(function(){
+  "use strict";
+  var gate = document.getElementById("gate");
+  if (!gate) return;
+  var viaQr = /CELULAR=[A-Z0-9]{6}/.test(String(window.location.hash || "").toUpperCase());
+  if (viaQr){ gate.parentNode.removeChild(gate); return; }
+  document.body.classList.add("locked");
+  var form = document.getElementById("gateForm");
+  var input = document.getElementById("gateInput");
+  var err = document.getElementById("gateErr");
+  if (input && input.focus) setTimeout(function(){ try{ input.focus(); }catch(e){} }, 80);
+  /* Only the SHA-256 fingerprint of the owner's password lives in the
+     page — never the password itself. The typed password is hashed in
+     the browser and the fingerprints are compared. */
+  var PASS_HASH = "ec1ff5aa889424df8f79ed025bf4cc612b62cba8e8964e9b232ed03bb9e58d54";
+  function sha256Hex(text){
+    if (window.crypto && crypto.subtle && crypto.subtle.digest){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+        var bytes = new Uint8Array(buf), hex = "";
+        for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+        return hex;
+      });
+    }
+    return Promise.reject(new Error("no subtle crypto"));
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var typed = String(input.value || "").trim();
+    sha256Hex(typed).then(function(hex){
+      if (hex === PASS_HASH){
+        document.body.classList.remove("locked");
+        gate.parentNode.removeChild(gate);
+      } else {
+        err.textContent = "Senha não bateu. Tente de novo.";
+        input.value = "";
+        try{ input.focus(); }catch(e){}
+      }
+    }, function(){
+      err.textContent = "Não deu pra conferir a senha neste navegador. Abra no Chrome e tente de novo.";
+    });
+  });
+})();
+</script>
+<script>
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
@@ -688,55 +752,7 @@
   var bubbleFloat = $("bubbleFloat"), bubbleFloatCanvas = $("bubbleFloatCanvas"),
       bfCtx = bubbleFloatCanvas.getContext("2d");
   var bubbleFloatActive = false, floatDragging = false, floatDragOff = { x:0, y:0 };
-
-  /* ---------- password gate ----------
-     Simple entry screen with the owner's password. Once entered
-     correctly, this device remembers (localStorage) and does not ask
-     again. The phone pairing link (#celular=CODE) bypasses the gate —
-     see the head script — so scanning the QR code keeps working
-     straight into the sender screen without typing the password. */
-  (function(){
-    var form = $("lockForm");
-    if (!form) return;
-    if (!document.documentElement.classList.contains("is-locked")){
-      var inp0 = $("lockInput"); if (inp0) inp0.value = "";
-      return;
-    }
-    var inp = $("lockInput");
-    if (inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
-    // Only the SHA-256 fingerprint of the owner's password is stored
-    // here — never the password itself in plain text.
-    var LOCK_HASH = "ec1ff5aa889424df8f79ed025bf4cc612b62cba8e8964e9b232ed03bb9e58d54";
-    function unlock(){
-      try{ window.localStorage.setItem("gravador-unlocked-v1", "1"); }catch(e){}
-      window.__gravadorUnlocked = true;
-      document.documentElement.classList.remove("is-locked");
-      var err = $("lockError"); if (err) err.classList.add("hidden");
-      if (inp) inp.value = "";
-      window.scrollTo(0, 0);
-    }
-    function deny(msg){
-      var err2 = $("lockError");
-      if (err2){ if (msg) err2.textContent = msg; err2.classList.remove("hidden"); }
-      if (inp){ inp.select(); inp.focus(); }
-    }
-    form.addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var val = inp ? String(inp.value || "") : "";
-      if (!val){ deny("Senha errada. Tente de novo."); return; }
-      if (!(window.crypto && window.crypto.subtle && window.TextEncoder)){
-        deny("Abra esta página pelo link seguro (https) para digitar a senha.");
-        return;
-      }
-      var data = new window.TextEncoder().encode(val);
-      window.crypto.subtle.digest("SHA-256", data).then(function(buf){
-        var bytes = new Uint8Array(buf), hex = "";
-        for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
-        if (hex === LOCK_HASH) unlock();
-        else deny("Senha errada. Tente de novo.");
-      }, function(){ deny("Não deu pra conferir a senha. Tente de novo."); });
-    });
-  })();
+  var floatWatchdog = null;
 
   /* ---------- resolution ---------- */
   var RES = {
@@ -1119,7 +1135,27 @@
      so the infinite-screens loop cannot come back through it. */
   function drawBubbleFloat(){
     var d = bubbleFloatCanvas.width;
-    if (!camStream || camVideo.readyState < 2){ bfCtx.clearRect(0, 0, d, d); return; }
+    if (!camStream || camVideo.readyState < 2){
+      // Camera frame not flowing yet: still draw a VISIBLE bubble (dark
+      // disc + camera glyph) — never leave the float transparent, or the
+      // presenter thinks the bubble vanished.
+      bfCtx.clearRect(0, 0, d, d);
+      bfCtx.save();
+      bfCtx.beginPath();
+      bfCtx.arc(d / 2, d / 2, d / 2 - 6, 0, Math.PI * 2);
+      bfCtx.fillStyle = "#26262f";
+      bfCtx.fill();
+      bfCtx.lineWidth = 8;
+      bfCtx.strokeStyle = frameColor !== "none" ? frameColor : "#625df5";
+      bfCtx.stroke();
+      bfCtx.fillStyle = "#ffffff";
+      bfCtx.font = "700 96px sans-serif";
+      bfCtx.textAlign = "center";
+      bfCtx.textBaseline = "middle";
+      bfCtx.fillText("📷", d / 2, d / 2 + 6);
+      bfCtx.restore();
+      return;
+    }
     var r = curR();
     var hasFrame = frameColor !== "none";
     var pad = hasFrame ? Math.max(3, Math.round(5 * scaleF())) : 0;
@@ -1158,6 +1194,38 @@
     var maxY = Math.max(0, window.innerHeight - size - 110);
     bubbleFloat.style.left = Math.round((bubble.x / W) * maxX) + "px";
     bubbleFloat.style.top = Math.round((bubble.y / H) * maxY) + "px";
+  }
+  /* Show the floating bubble and keep it shown. The watchdog runs for the
+     whole recording: if anything hides the float (or it never appeared),
+     it comes back within half a second, and its picture keeps refreshing
+     even if the main draw loop is throttled. The float's visibility no
+     longer depends on any single show/hide call succeeding. */
+  function showBubbleFloat(){
+    if (!bubbleFloat) return;
+    bubbleFloatActive = true;
+    bubbleFloat.classList.remove("hidden");
+    var hint = $("bubbleFloatHint");
+    if (hint) hint.classList.remove("hidden");
+    syncBubbleFloatPosition();
+    drawBubbleFloat();
+    startFloatWatchdog();
+  }
+  function startFloatWatchdog(){
+    if (floatWatchdog) return;
+    floatWatchdog = setInterval(function(){
+      if (!recording || mode !== "both") return;
+      if (!bubbleFloatActive || bubbleFloat.classList.contains("hidden")){
+        bubbleFloatActive = true;
+        bubbleFloat.classList.remove("hidden");
+        var hint = $("bubbleFloatHint");
+        if (hint) hint.classList.remove("hidden");
+        syncBubbleFloatPosition();
+      }
+      drawBubbleFloat();
+    }, 400);
+  }
+  function stopFloatWatchdog(){
+    if (floatWatchdog){ clearInterval(floatWatchdog); floatWatchdog = null; }
   }
   function bubbleFromFloatPosition(){
     var size = floatDisplaySize();
@@ -2180,10 +2248,7 @@
     // screen — so no loop), visible and draggable, and dragging it moves
     // the bubble in the recording. Screen-only mode has no bubble to show.
     if (mode === "both"){
-      bubbleFloatActive = true;
-      bubbleFloat.classList.remove("hidden");
-      $("bubbleFloatHint").classList.remove("hidden");
-      syncBubbleFloatPosition();
+      showBubbleFloat();
     }
   }
   function restorePreview(){
@@ -2197,6 +2262,7 @@
     $("miniBar").classList.add("hidden");
     document.body.classList.remove("is-recording-hidden");
     // The floating bubble preview and its hint only exist while recording.
+    stopFloatWatchdog();
     bubbleFloatActive = false;
     floatDragging = false;
     bubbleFloat.classList.add("hidden");
@@ -2262,6 +2328,11 @@
     $("btnPause").textContent = "⏸ Pausar";
     $("btnMark").textContent = "⚑ Marcar momento";
     startTimer();
+    // Belt and braces: recording is now running in Tela + câmera with the
+    // screen preview hidden — the floating bubble MUST be on screen.
+    // Show it again explicitly here; the watchdog then keeps it visible
+    // (and draggable) for the whole recording.
+    if (mode === "both" && hidePreviewActive) showBubbleFloat();
     if (hidePreviewActive){
       setStatus(mode === "both"
         ? "<strong>Gravando — a prévia da tela se escondeu, mas a sua bolinha continua visível</strong>, flutuando só com a sua câmera (sem a tela, pra não voltar o efeito de telas infinitas). <strong>Arraste a bolinha pra onde quiser</strong> — ela muda de lugar na gravação na hora. Depois <strong>troque pra janela ou programa que você quer mostrar</strong> e fale normalmente. No final, volte aqui e aperte <strong>Parar</strong> na barrinha de baixo."
