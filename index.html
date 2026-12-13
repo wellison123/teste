@@ -242,6 +242,20 @@
   .mini-bar button{font:inherit;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13.5px;font-weight:800;border:0;border-radius:999px;padding:9px 15px;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;min-height:40px}
   .mini-bar button.stop{background:var(--red);color:#fff}
   .mini-bar button:active{transform:scale(.97)}
+  /* floating bubble-only preview: while the screen preview is hidden, the
+     presenter still sees (and can drag) ONLY the camera bubble — never the
+     captured screen — so the infinite-screens loop does not come back */
+  .bubble-float{position:fixed;z-index:70;width:152px;height:152px;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 30px rgba(0,0,0,.42))}
+  .bubble-float:active{cursor:grabbing}
+  .bubble-float canvas{width:100%;height:100%;display:block}
+  .bubble-float-tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:rgba(10,10,16,.88);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;pointer-events:none}
+  .bubble-float-hint{
+    position:fixed;left:50%;transform:translateX(-50%);z-index:65;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
+    background:rgba(10,10,16,.92);color:#fff;border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;text-align:center;
+    max-width:calc(100vw - 24px);box-shadow:0 12px 30px rgba(0,0,0,.30);
+  }
   body.is-recording-hidden .wrap{padding-bottom:110px}
   .tips{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:640px){.tips{grid-template-columns:1fr}}
@@ -252,7 +266,7 @@
   /* password gate (simple entry screen; remembered on this device) */
   .lock-screen{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px}
   html.is-locked .lock-screen{display:flex}
-  html.is-locked .wrap,html.is-locked .mini-bar{display:none !important}
+  html.is-locked .wrap,html.is-locked .mini-bar,html.is-locked .bubble-float,html.is-locked .bubble-float-hint{display:none !important}
   .lock-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px 24px 26px;max-width:400px;width:100%;text-align:center}
   .lock-icon{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--surface));display:grid;place-items:center;color:var(--accent)}
   .lock-card h2{margin:0 0 6px;font-size:23px;letter-spacing:-.02em}
@@ -325,12 +339,12 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="white"/><circle cx="12" cy="12" r="4" fill="#625df5"/></svg>
         </div>
         <div class="big">Sua tela + seu rosto, em um vídeo só</div>
-        <p>Configure abaixo, aperte <strong style="color:#fff">Gravar</strong> e escolha a janela ou tela que quer mostrar. A bolinha da câmera você arrasta pra onde quiser. <strong style="color:#fff">Durante a gravação o gravador se esconde sozinho</strong> — igual ao Loom — pra não aparecer no vídeo nem criar aquele efeito de telas infinitas.</p>
+        <p>Configure abaixo, aperte <strong style="color:#fff">Gravar</strong> e escolha a janela ou tela que quer mostrar. A bolinha da câmera você arrasta pra onde quiser. <strong style="color:#fff">Durante a gravação a prévia da tela se esconde sozinha</strong> — igual ao Loom — pra não aparecer no vídeo nem criar aquele efeito de telas infinitas; <strong style="color:#fff">a bolinha continua visível</strong> numa prévia flutuante só dela, pra você arrastar mesmo enquanto grava.</p>
       </div>
 
       <div class="stage-hidden-note hidden" id="stageHidden">
-        <div class="big">🙈 Gravador escondido — gravando por trás</div>
-        <p>A prévia ao vivo desligou de propósito: se ela ficasse aberta, o gravador filmaria a si mesmo e criaria o <strong>efeito de telas infinitas</strong>. Sua tela <strong>continua gravando normalmente</strong>. Agora <strong>troque pra janela ou programa que você quer mostrar</strong> e grave sua aula — volte aqui só no final e aperte <strong>Parar</strong> na barrinha de baixo.</p>
+        <div class="big">🙈 Prévia da tela escondida — gravando por trás</div>
+        <p>A prévia da tela desligou de propósito: se ela ficasse aberta, o gravador filmaria a si mesmo e criaria o <strong>efeito de telas infinitas</strong>. Mas a <strong>sua bolinha continua visível</strong>, flutuando na tela só com a sua câmera — <strong>arraste ela pra onde quiser</strong>, que ela muda de lugar na gravação na hora. Sua tela <strong>continua gravando normalmente</strong>: posicione a bolinha e <strong>troque pra janela que você quer mostrar</strong> — volte aqui só no final e aperte <strong>Parar</strong> na barrinha de baixo.</p>
       </div>
 
       <div class="recbar hidden" id="recbar"><span class="rec-dot"></span><span id="timer">00:00</span><span id="pausedLabel" class="hidden" style="color:#ffd166">· pausado</span></div>
@@ -383,7 +397,7 @@
           <span class="switch"><input type="checkbox" id="clickToggle" checked><span class="track"></span></span>
         </div>
         <div class="row">
-          <label for="hideToggle">Esconder o gravador enquanto grava <small>Recomendado: a prévia some durante a gravação, igual ao Loom. Sem isso, ao gravar a tela inteira o gravador filma a si mesmo e aparece o efeito de telas infinitas (uma tela dentro da outra, sem fim)</small></label>
+          <label for="hideToggle">Esconder o gravador enquanto grava <small>Recomendado: a prévia da tela some durante a gravação, igual ao Loom — mas a bolinha continua visível numa prévia flutuante só da sua câmera, pra você ver onde ela está e arrastar pra onde quiser. Sem isso, ao gravar a tela inteira o gravador filma a si mesmo e aparece o efeito de telas infinitas (uma tela dentro da outra, sem fim)</small></label>
           <span class="switch"><input type="checkbox" id="hideToggle" checked><span class="track"></span></span>
         </div>
       </div>
@@ -600,7 +614,7 @@
   </div>
 
   <div class="status" id="status" role="status">
-    <strong>Pronto pra começar.</strong> Aperte <strong>Gravar</strong> — o navegador vai pedir permissão da tela e da câmera. É só permitir. <strong>Vai gravar a tela inteira (Entire Screen)?</strong> Pode escolher sem medo: assim que a gravação começa, <strong>o gravador se esconde sozinho</strong> (a prévia some e fica só uma barrinha embaixo) — é isso que impede o efeito de telas infinitas, igual ao Loom. Aí é só <strong>trocar pra janela ou programa que você quer mostrar</strong> e gravar; volte aqui no final pra parar. <strong>Câmera do notebook fraca?</strong> Use a do celular: no painel <strong>Câmera do celular</strong>, toque em <strong>Usar câmera do celular</strong> e aponte a câmera do celular pro QR code — ele abre o Gravador no celular já conectado. <strong>Diferença pro Loom:</strong> lá o final é um link hospedado; aqui, sem conta e sem servidor, o final é o <strong>arquivo do vídeo pra baixar</strong> — aí você compartilha onde quiser (WhatsApp, YouTube, plataforma do curso). O arquivo do vídeo só sai do seu computador quando você baixar.
+    <strong>Pronto pra começar.</strong> Aperte <strong>Gravar</strong> — o navegador vai pedir permissão da tela e da câmera. É só permitir. <strong>Vai gravar a tela inteira (Entire Screen)?</strong> Pode escolher sem medo: assim que a gravação começa, <strong>a prévia da tela se esconde sozinha</strong> (some a tela, fica a barrinha embaixo e <strong>sua bolinha continua visível flutuando</strong>, só com sua câmera, pra você posicionar) — é isso que impede o efeito de telas infinitas, igual ao Loom. Aí é só <strong>trocar pra janela ou programa que você quer mostrar</strong> e gravar; volte aqui no final pra parar. <strong>Câmera do notebook fraca?</strong> Use a do celular: no painel <strong>Câmera do celular</strong>, toque em <strong>Usar câmera do celular</strong> e aponte a câmera do celular pro QR code — ele abre o Gravador no celular já conectado. <strong>Diferença pro Loom:</strong> lá o final é um link hospedado; aqui, sem conta e sem servidor, o final é o <strong>arquivo do vídeo pra baixar</strong> — aí você compartilha onde quiser (WhatsApp, YouTube, plataforma do curso). O arquivo do vídeo só sai do seu computador quando você baixar.
   </div>
 
   <!-- RESULT -->
@@ -636,11 +650,21 @@
 <!-- floating mini controls: the only thing the recorder shows while hidden -->
 <div class="mini-bar hidden" id="miniBar" role="group" aria-label="Controles da gravação">
   <span class="rec-dot"></span><span id="miniTimer">00:00</span>
-  <span class="mini-label">GRAVANDO · gravador escondido pra não aparecer no vídeo</span>
+  <span class="mini-label">GRAVANDO · prévia da tela escondida pra não aparecer no vídeo — sua bolinha segue visível flutuando</span>
   <button id="miniPause" type="button">⏸ Pausar</button>
   <button id="miniMark" type="button">⚑ Marcar</button>
   <button id="miniStop" class="stop" type="button">⏹ Parar e ver o vídeo</button>
 </div>
+
+<!-- floating bubble-only preview: while the screen preview is hidden, this
+     shows ONLY the camera bubble (never the captured screen), so the
+     presenter can see where the bubble is and drag it — dragging it moves
+     the bubble in the recording too, without recreating the loop -->
+<div class="bubble-float hidden" id="bubbleFloat" role="group" aria-label="Prévia da bolinha da câmera. Arraste para mudar a posição dela na gravação.">
+  <canvas id="bubbleFloatCanvas" width="360" height="360"></canvas>
+  <span class="bubble-float-tag">↔ Arraste a bolinha</span>
+</div>
+<div class="bubble-float-hint hidden" id="bubbleFloatHint">Posicione a bolinha e troque para a janela que vai mostrar.</div>
 
 <!-- hidden media elements -->
 <video id="screenVideo" autoplay muted playsinline class="hidden"></video>
@@ -661,6 +685,9 @@
   var stageEmpty = $("stageEmpty"), recbar = $("recbar"), timerEl = $("timer"),
       pausedLabel = $("pausedLabel"), dragHint = $("dragHint"), countdownEl = $("countdown"),
       statusEl = $("status"), resultEl = $("result"), resultVideo = $("resultVideo");
+  var bubbleFloat = $("bubbleFloat"), bubbleFloatCanvas = $("bubbleFloatCanvas"),
+      bfCtx = bubbleFloatCanvas.getContext("2d");
+  var bubbleFloatActive = false, floatDragging = false, floatDragOff = { x:0, y:0 };
 
   /* ---------- password gate ----------
      Simple entry screen with the owner's password. Once entered
@@ -1084,6 +1111,96 @@
     }
     ctx.restore();
   }
+  /* ---------- floating bubble-only preview ----------
+     While the screen preview is hidden (anti-loop), this small floating
+     canvas shows ONLY the bubble: it copies just the bubble's square from
+     the main canvas — camera, effect behind the presenter, filter and
+     frame included, exactly as recorded — and never the captured screen,
+     so the infinite-screens loop cannot come back through it. */
+  function drawBubbleFloat(){
+    var d = bubbleFloatCanvas.width;
+    if (!camStream || camVideo.readyState < 2){ bfCtx.clearRect(0, 0, d, d); return; }
+    var r = curR();
+    var hasFrame = frameColor !== "none";
+    var pad = hasFrame ? Math.max(3, Math.round(5 * scaleF())) : 0;
+    var margin = pad + Math.round(6 * scaleF());
+    var cropR = r + margin, sSize = cropR * 2;
+    var fr = (r + pad) * (d / sSize), c = d / 2;
+    bfCtx.clearRect(0, 0, d, d);
+    bfCtx.save();
+    bfCtx.beginPath();
+    if (bubbleShape === "circle") bfCtx.arc(c, c, fr, 0, Math.PI * 2);
+    else if (bubbleShape === "rounded"){
+      var rr = fr * 0.38, fx = c - fr, fy = c - fr, fw = fr * 2;
+      bfCtx.moveTo(fx + rr, fy);
+      bfCtx.arcTo(fx + fw, fy, fx + fw, fy + fw, rr);
+      bfCtx.arcTo(fx + fw, fy + fw, fx, fy + fw, rr);
+      bfCtx.arcTo(fx, fy + fw, fx, fy, rr);
+      bfCtx.arcTo(fx, fy, fx + fw, fy, rr);
+      bfCtx.closePath();
+    } else bfCtx.rect(c - fr, c - fr, fr * 2, fr * 2);
+    bfCtx.clip();
+    bfCtx.drawImage(canvas, bubble.x - cropR, bubble.y - cropR, sSize, sSize, 0, 0, d, d);
+    bfCtx.restore();
+  }
+  function floatDisplaySize(){
+    return Math.max(108, Math.min(220, Math.round(bubbleBase * 1.55)));
+  }
+  // The float's place on the screen mirrors the bubble's place in the
+  // video frame (top-left of the screen ≈ top-left of the video, and so
+  // on), leaving room at the bottom for the mini control bar.
+  function syncBubbleFloatPosition(){
+    if (!bubbleFloat) return;
+    var size = floatDisplaySize();
+    bubbleFloat.style.width = size + "px";
+    bubbleFloat.style.height = size + "px";
+    var maxX = Math.max(0, window.innerWidth - size);
+    var maxY = Math.max(0, window.innerHeight - size - 110);
+    bubbleFloat.style.left = Math.round((bubble.x / W) * maxX) + "px";
+    bubbleFloat.style.top = Math.round((bubble.y / H) * maxY) + "px";
+  }
+  function bubbleFromFloatPosition(){
+    var size = floatDisplaySize();
+    var maxX = Math.max(1, window.innerWidth - size);
+    var maxY = Math.max(1, window.innerHeight - size - 110);
+    var left = parseFloat(bubbleFloat.style.left) || 0;
+    var top = parseFloat(bubbleFloat.style.top) || 0;
+    bubble.x = (left / maxX) * W;
+    bubble.y = (top / maxY) * H;
+    clampBubble();
+  }
+  if (bubbleFloat){
+    bubbleFloat.addEventListener("pointerdown", function(e){
+      if (!bubbleFloatActive) return;
+      floatDragging = true;
+      var rect = bubbleFloat.getBoundingClientRect();
+      floatDragOff = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      try { bubbleFloat.setPointerCapture(e.pointerId); } catch(err){}
+      e.preventDefault();
+    });
+    bubbleFloat.addEventListener("pointermove", function(e){
+      if (!floatDragging) return;
+      var size = floatDisplaySize();
+      var maxX = Math.max(0, window.innerWidth - size);
+      var maxY = Math.max(0, window.innerHeight - size - 110);
+      var left = Math.max(0, Math.min(maxX, e.clientX - floatDragOff.x));
+      var top = Math.max(0, Math.min(maxY, e.clientY - floatDragOff.y));
+      bubbleFloat.style.left = left + "px";
+      bubbleFloat.style.top = top + "px";
+      // Dragging the float moves the bubble in the recording, live.
+      bubbleFromFloatPosition();
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      bubbleFloat.addEventListener(ev, function(){
+        if (!floatDragging) return;
+        floatDragging = false;
+        syncBubbleFloatPosition(); // snap to the (clamped) bubble position
+      });
+    });
+    window.addEventListener("resize", function(){
+      if (bubbleFloatActive && !floatDragging) syncBubbleFloatPosition();
+    });
+  }
   /* ---------- person cutout (segmentation): the effect goes BEHIND the presenter ---------- */
   var segCanvas = document.createElement("canvas");
   var segCtx = segCanvas.getContext("2d");
@@ -1273,6 +1390,7 @@
     }
     drawRipples(now);
     if (selecting) drawSelection();
+    if (bubbleFloatActive) drawBubbleFloat();
     rafId = requestAnimationFrame(drawFrame);
   }
   function startDraw(){ if (!rafId) drawFrame(); }
@@ -2057,6 +2175,16 @@
     $("stageHidden").classList.remove("hidden");
     $("miniBar").classList.remove("hidden");
     document.body.classList.add("is-recording-hidden");
+    // Only the SCREEN preview hides. The bubble does NOT: it stays on
+    // screen in its own floating preview (camera only, never the captured
+    // screen — so no loop), visible and draggable, and dragging it moves
+    // the bubble in the recording. Screen-only mode has no bubble to show.
+    if (mode === "both"){
+      bubbleFloatActive = true;
+      bubbleFloat.classList.remove("hidden");
+      $("bubbleFloatHint").classList.remove("hidden");
+      syncBubbleFloatPosition();
+    }
   }
   function restorePreview(){
     hidePreviewActive = false;
@@ -2068,6 +2196,11 @@
     $("stageHidden").classList.add("hidden");
     $("miniBar").classList.add("hidden");
     document.body.classList.remove("is-recording-hidden");
+    // The floating bubble preview and its hint only exist while recording.
+    bubbleFloatActive = false;
+    floatDragging = false;
+    bubbleFloat.classList.add("hidden");
+    $("bubbleFloatHint").classList.add("hidden");
   }
   $("miniStop").addEventListener("click", function(){ stopRecording(); });
   $("miniPause").addEventListener("click", function(){ $("btnPause").click(); });
@@ -2130,7 +2263,9 @@
     $("btnMark").textContent = "⚑ Marcar momento";
     startTimer();
     if (hidePreviewActive){
-      setStatus("<strong>Gravando — e o gravador se escondeu.</strong> A prévia sumiu de propósito, igual ao Loom: assim o gravador <strong>não aparece no vídeo</strong> e não cria o efeito de telas infinitas. Agora <strong>troque pra janela ou programa que você quer mostrar</strong> e fale normalmente — a gravação continua por trás. No final, volte aqui e aperte <strong>Parar</strong> na barrinha de baixo.", "ok");
+      setStatus(mode === "both"
+        ? "<strong>Gravando — a prévia da tela se escondeu, mas a sua bolinha continua visível</strong>, flutuando só com a sua câmera (sem a tela, pra não voltar o efeito de telas infinitas). <strong>Arraste a bolinha pra onde quiser</strong> — ela muda de lugar na gravação na hora. Depois <strong>troque pra janela ou programa que você quer mostrar</strong> e fale normalmente. No final, volte aqui e aperte <strong>Parar</strong> na barrinha de baixo."
+        : "<strong>Gravando — e o gravador se escondeu.</strong> A prévia sumiu de propósito, igual ao Loom: assim o gravador <strong>não aparece no vídeo</strong> e não cria o efeito de telas infinitas. Agora <strong>troque pra janela ou programa que você quer mostrar</strong> e fale normalmente — a gravação continua por trás. No final, volte aqui e aperte <strong>Parar</strong> na barrinha de baixo.", "ok");
     } else {
       setStatus("<strong>Gravando!</strong> Fale e mostre sua tela. A bolinha pode ser arrastada durante a gravação, e cada clique nesta página ganha um anel amarelo. Quando terminar, volte aqui e aperte <strong>Parar e ver o vídeo</strong>.", "ok");
     }
